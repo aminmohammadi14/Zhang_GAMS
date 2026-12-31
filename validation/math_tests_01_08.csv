@@ -1,0 +1,9 @@
+test_id,name,status,evidence
+TEST_01,Data integrity & dimensional consistency,PASS,"14/14 SHA256=14, CD=(47, 24), TL=(24, 4), branches=68"
+TEST_02,Transportation distance matrix validation,PASS,"shape=(47, 47), sym_err=0.0e+00, diag_err=0.0e+00, xlsx_vs_csv=0.0e+00, range=[2.0,153.0]"
+TEST_03,Three-node DDCDT example,PASS,"d_after=[108.362, 100.0, 91.638], target=[108,100,92], max_err=0.3620, sum_err=0.0e+00"
+TEST_04,47-node DDCDT conservation & Laplacian check,PASS,"row_sum=3.3e-17, col_sum=2.8e-17, cons_err=1.8e-12 kW, min_d_y5_after=12.48 kW"
+TEST_05,Independent investment cost accounting (build+charger),PASS,"DF=[1.0, 0.869565, 0.756144, 0.657516, 0.571753], Build+Ch_disc=2593.39 kUSD (Note: PV/ESS midpoint adds 12438 kUSD => 15032 vs pub 12180 flagged M06)"
+TEST_06,Independent electricity cost accounting,PASS,"price=[40.0,75.0] $/MWh, Y1_S1_load_only=2481.9 kUSD, Y1_all4_load_only=10808.9 kUSD"
+TEST_07,Blocked carbon pricing validation,PASS,"breakpoints=[150000, 250000] kgCO2, cont_err=[0.0e+00,0.0e+00] $, slopes=[0.01, 0.02, 0.04]"
+TEST_08,Piecewise linear transportation detour cost validation,PASS,"K_dist=8 blocks (2000 km*kW), max_cont_err=0.0e+00 $, slopes=[0.001,...,0.008]"

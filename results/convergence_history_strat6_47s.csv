@@ -1,0 +1,4 @@
+run_tag,alg_mode,outer_k,inner_s,phase,obj_kusd,inv_kusd,pdn_kusd,ce_kusd,tn_kusd,rel_diff,norm_diff,model_stat,solver_stat,elapsed_s
+strat6_47s,ADM_ONLY,0,0,STAGE1_MIP,9884.7885,5890.1104,2873.2124,934.5430,186.9227,0,0,8,3,181.90
+strat6_47s,ADM_ONLY,0,1,ADM_PRIMAL,9884.7885,5890.1104,2873.2124,934.5430,186.9227,10116554360947108.000000,0,1,1,187.38
+strat6_47s,ADM_ONLY,0,2,ADM_PRIMAL,9884.7885,5890.1104,2873.2124,934.5430,186.9227,0.000000,0,1,1,189.34

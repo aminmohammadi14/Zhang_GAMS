@@ -1,0 +1,6 @@
+tol 1e-4
+acceptable_tol 1e-3
+acceptable_iter 5
+mu_strategy adaptive
+max_iter 250
+print_level 4

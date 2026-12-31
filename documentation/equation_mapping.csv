@@ -1,0 +1,65 @@
+eq_num,meaning,index_sets,variables,parameters,units,gams_eq_name,method,status,validation_test,uncertainty
+(1),Capacity-dependent demand transfer d_ch = d_ch0 + alpha_tr * L^r * y^cs,"i in N_tn, tau, t","d_ch, y_cs","d_ch0, alpha_tr, L^r",kW,eq_ddcdt_demand,Exact linear matrix-vector equation,IMPLEMENTED,TEST_03/TEST_04,alpha_tr not printed for 47-node case (0.2 fingerprinted)
+(2),Mobility-consistent spatial affinity matrix w_ij,"i,j in N_tn (i!=j)","-", "d_ij, tau_dist, beta_dist, kappa_dist",-,param_w_aff,Precomputed exact formula in GAMS,IMPLEMENTED,TEST_02/TEST_03,Raw distance matrix scale unlabeled
+(3),Continuous DDU budgeted uncertainty set Xi^{ch}(y^cs),"i in N_tn, tau, t","xi_ch, y_cs","alpha_ch, beta_ch, d_ch",kW,eq_tn_lp_*,Dualized via Lemma 1 Eq (56)-(60),IMPLEMENTED,TEST_15/TEST_16,Exact alpha_ch/beta_ch arrays missing (ranges published)
+(4),Discounted total social cost objective V,"t in T","V, C_inv, C_pdn, C_ce, C_tn","gamma_IR",USD,eq_obj_total,Exact linear sum with DF=(1+gamma_IR)^(1-t),IMPLEMENTED,TEST_05/TEST_13,None
+(5),Annual investment cost (build + charger + PV + ESS),"a in A, t in T","dz_cs, dy_cs, dy_pv, dy_es","c_build, c_ch, c_pv, c_es",USD,eq_cost_inv,Exact linear; Excel Build/Unit costs for CS,IMPLEMENTED,TEST_05,Exact c_pv/c_es draws missing; 12180 kUSD reconciliation noted
+(6),PDN operation cost (grid purchase + ESS deg + PV curt),"s in S, tau, t, a in A","P_mg, P_es_dis, P_pv, y_pv","D_s, c_mg, c_es_op, c_r, lam_pv",USD,eq_cost_pdn_nom,Exact linear (robust counterpart via Eq 44-45),IMPLEMENTED,TEST_06,lam_pv profile digitized/synthetic
+(7),Blocked carbon emission cost,"s in S, tau, t, k in K_ce","C_ce, P_mg","D_s, c_ce_k, b_ce_k, CI_mg",USD,eq_cost_ce_blk,Epigraph max over linear blocks,IMPLEMENTED,TEST_07,Excel truncates blocks after k=3 with '...'
+(8),TN operation cost (blocked detour + DR incentive),"s in S, tau, t, i, a, k","C_tn, P_ch, P_sh","D_s, lam_dist_k, b_dist_k, d_ia, lam_inc",USD,eq_cost_tn_nom,Epigraph max over linear detour blocks + incentive,IMPLEMENTED,TEST_08,Exact K_dist block count not stated
+(9),Binary existence indicator z_cs in {0,1} (0 if not in A),"a in N_tn, t in T","z_cs",-,binary,var_z_cs,Exact binary variable domain,IMPLEMENTED,TEST_05/TEST_13,None
+(10),Irreversible siting z_t >= z_{t-1} and dz_t = z_t - z_{t-1},"a in A, t in T","z_cs, dz_cs",-,binary,eq_inv_z_link,Exact linear,IMPLEMENTED,TEST_05,None
+(11),Charger cumulative capacity bounds linked to z_cs,"a in A, t in T","y_cs, z_cs","y_cs_min, y_cs_max",kW,eq_inv_ycs_bnd,Exact big-M linking,IMPLEMENTED,TEST_05,Exact bounds not printed
+(12),Charger capacity expansion link & bounds,"a in A, t in T","y_cs, dy_cs","dy_cs_min, dy_cs_max",kW,eq_inv_dycs,Exact linear,IMPLEMENTED,TEST_05,Exact bounds not printed
+(13),PV cumulative capacity link & bounds,"a in A_pv, t in T","y_pv, z_cs","y_pv_min, y_pv_max",kW,eq_inv_ypv_bnd,Exact big-M linking on 8 PV-ESS sites,IMPLEMENTED,TEST_05,Exact bounds derived from Cap_pv_cap_ess_detailed
+(14),PV capacity expansion link & bounds,"a in A_pv, t in T","y_pv, dy_pv","dy_pv_min, dy_pv_max",kW,eq_inv_dypv,Exact linear (dy_pv_max=4000 kW),IMPLEMENTED,TEST_05,Derived from Excel
+(15),ESS cumulative capacity link & bounds,"a in A_pv, t in T","y_es, z_cs","y_es_min, y_es_max",kWh,eq_inv_yes_bnd,Exact big-M linking on 8 PV-ESS sites,IMPLEMENTED,TEST_05,Exact bounds derived
+(16),ESS capacity expansion link & bounds,"a in A_pv, t in T","y_es, dy_es","dy_es_min, dy_es_max",kWh,eq_inv_dyes,Exact linear (dy_es_max=4000 kWh),IMPLEMENTED,TEST_05,Derived from Excel
+(17),Initial-stage zero investment conditions,"a in A","z_cs0, y_cs0, y_pv0, y_es0",-,kW/kWh,eq_inv_init,Exact (t=t1 has y_{t1}=dy_{t1}),IMPLEMENTED,TEST_05,None
+(18),Annual charging demand growth (25%/yr),"i in N_tn, tau, t","-", "d_ch0_y1, phi_ch",kW,param_d_ch0,Exact compounding (1+0.25)^(t-1),IMPLEMENTED,TEST_01,None
+(19),Annual active load growth (5%/yr),"j in N_pdn, tau, t, s","-", "P_L0, phi_L",MW,param_p_load,Exact compounding (1+0.05)^(t-1),IMPLEMENTED,TEST_01,Nodal split derived from ieee69bus shares
+(20),Annual reactive load growth (5%/yr),"j in N_pdn, tau, t, s","-", "Q_L0, phi_L",MVAr,param_q_load,Exact compounding (1+0.05)^(t-1),IMPLEMENTED,TEST_01,Nodal split derived from ieee69bus shares
+(21),DistFlow active branch power balance,"j in N_pdn, tau, t, s","p_inj, P_br, I_sq","r_br",pu,eq_pdn_pflow,Exact DistFlow equation,IMPLEMENTED,TEST_10,R/X unit base conflict documented
+(22),DistFlow reactive branch power balance,"j in N_pdn, tau, t, s","q_inj, Q_br, I_sq","x_br",pu,eq_pdn_qflow,Exact DistFlow equation,IMPLEMENTED,TEST_10,R/X unit base conflict documented
+(23),DistFlow nodal voltage drop equation,"br=(i,j) in E_pdn, tau, t, s","V_sq, P_br, Q_br, I_sq","r_br, x_br",pu^2,eq_pdn_vdrop,Exact DistFlow equation,IMPLEMENTED,TEST_10,R/X unit base conflict documented
+(24),Second-order cone relaxation of branch current,"br=(i,j) in E_pdn, tau, t, s","P_br, Q_br, I_sq, V_sq",-,pu^2,eq_pdn_socp,Exact SOCP inequality (4*P^2+4*Q^2+(I^2-V^2)^2 <= (I^2+V^2)^2 => P^2+Q^2 <= V^2*I^2),IMPLEMENTED,TEST_10,Monitor SOCP gap residual
+(25),Nodal active power injection balance,"j in N_pdn, tau, t, s","p_inj, P_mg, P_pv, P_ch, P_es_dis, P_es_ch","P_L, map_tn_pdn",MW/pu,eq_pdn_pinj,Exact coupling TN->PDN,IMPLEMENTED,TEST_10,TN 13 & 24 mapping conflict (bus 50)
+(26),Nodal reactive power injection balance,"j in N_pdn, tau, t, s","q_inj, Q_mg","Q_L",MVAr/pu,eq_pdn_qinj,Exact reactive balance,IMPLEMENTED,TEST_10,None
+(27),Squared voltage magnitude limits,"j in N_pdn, tau, t, s","V_sq","V_min, V_max",pu^2,eq_pdn_vlim,Exact box constraints,IMPLEMENTED,TEST_10,Bounds assumed (0.90-1.10 pu)
+(28),Squared branch current limits,"br in E_pdn, tau, t, s","I_sq","I_max",pu^2,eq_pdn_ilim,Exact upper bound,IMPLEMENTED,TEST_10,Bound assumed
+(29),Substation active power purchase limits,"tau, t, s","P_mg","P_mg_min, P_mg_max",MW,eq_pdn_pmglim,Exact box constraints,IMPLEMENTED,TEST_10,Bound assumed
+(30),Substation reactive power purchase limits,"tau, t, s","Q_mg","Q_mg_min, Q_mg_max",MVAr,eq_pdn_qmglim,Exact box constraints,IMPLEMENTED,TEST_10,Bound assumed
+(31),PV dispatch limits 0 <= P_pv <= lam_pv * y_pv,"a in A_pv, tau, t, s","P_pv, y_pv","lam_pv",kW,eq_pdn_pvlim,Exact linear,IMPLEMENTED,TEST_10,lam_pv synthetic/digitized
+(32),ESS energy capacity limits 0 <= e_es <= y_es,"a in A_pv, tau, t, s","e_es, y_es",-,kWh,eq_ess_elim,Exact linear,IMPLEMENTED,TEST_09,None
+(33),ESS charging/discharging power limits,"a in A_pv, tau, t, s","P_es_ch, P_es_dis, y_es","gamma_ch, gamma_dis",kW,eq_ess_plim,Exact linear,IMPLEMENTED,TEST_09,C-rate assumed 0.50
+(34),ESS intertemporal energy balance,"a in A_pv, tau, t, s","e_es, P_es_ch, P_es_dis","eta_ch, eta_dis",kWh,eq_ess_bal,Exact linear (with cyclic h=1 from h=24),IMPLEMENTED,TEST_09,Efficiency assumed 0.95
+(35),ESS initial and terminal SOC equality,"a in A_pv, t, s","e_es",-,kWh,eq_ess_cyc,Exact cyclic equality h24=h0,IMPLEMENTED,TEST_09,None
+(36),ESS charge/discharge complementarity P_ch * P_dis = 0,"a in A_pv, tau, t, s","P_es_ch, P_es_dis",-,kW^2,eq_ess_comp,Relaxed in convex SOCP (checked ex-post) or binary flag,IMPLEMENTED,TEST_09,Exactness checked in TEST_09
+(37),Charging station capacity limit sum_i P_ch_{i,a} <= y_cs_a,"a in A, tau, t, s","P_ch, y_cs",-,kW,eq_tn_cap,Exact linear,IMPLEMENTED,TEST_04,None
+(38),Shifted charging demand definition P_sh = d_ch - sum_a P_ch,"i in N_tn, tau, t","P_sh, d_ch, P_ch",-,kW,eq_tn_shift,Exact linear,IMPLEMENTED,TEST_04,Check whether P_ch depends on scenario s
+(39),Daily charging demand satisfaction & flexibility bounds,"i in N_tn, tau, t","P_sh, d_ch","flex_neg, flex_pos",kW,eq_tn_daily/eq_tn_flex,Exact linear (-0.6*d <= P_sh <= 0.3*d; sum P_sh <= 0),IMPLEMENTED,TEST_04,Paper sums over i & tau; per-node sum also supported
+(40),Uncertain PV generation P_pv_hat = lam_pv*y_pv - xi_pv,"a in A_pv, tau, t, s","xi_pv, y_pv","lam_pv",kW,eq_pv_unc,Reformulated via Prop. 1 & 2,IMPLEMENTED,TEST_15,None
+(41),Capacity-dependent PV budgeted uncertainty set Xi^{pv},"a in A_pv, tau, t, s","xi_pv, y_pv","alpha_pv, beta_pv, lam_pv",kW,eq_prop1/eq_prop2,Exact dual reformulation via Prop. 1 & 2,IMPLEMENTED,TEST_15,Exact alpha_pv/beta_pv arrays missing
+(42),Two-layer robust planning model with DDU,"all","all","all",USD,model_zhang_relaxed,Decomposed into Eq (43)-(49) & solved via Alg 1,IMPLEMENTED,TEST_18,None
+(43),Decomposable epigraph objective,"t in T","V, C_inv, V_pdn, V_ce, V_tn","gamma_IR",USD,eq_obj_decomp,Exact linear,IMPLEMENTED,TEST_18,None
+(44),PDN operating cost epigraph with worst-case v_mg,"t in T","V_pdn, v_mg, P_es_dis, P_pv, y_pv","D_s, c_es_op, c_r, lam_pv",USD,eq_epi_pdn,Exact linear,IMPLEMENTED,TEST_18,None
+(45),Worst-case grid purchase cost under PV uncertainty,"t, s","v_mg, P_mg, xi_pv","c_mg",USD,eq_prop1_vmg,Exact dual via Proposition 1 Eq (50),IMPLEMENTED,TEST_15,None
+(46),Blocked carbon cost epigraph under PV uncertainty,"t, s, k in K_ce","V_ce, P_mg, y_pv","D_s, c_ce_k, b_ce_k, CI_mg, alpha_pv, beta_pv, lam_pv",USD,eq_prop2_vce,Exact dual via Proposition 2 Eq (53),IMPLEMENTED,TEST_15,Blocks k>3 truncated in Excel
+(47),TN operating cost epigraph v_dist + v_inc,"t in T","V_tn, v_dist, v_inc","D_s",USD,eq_epi_tn,Exact linear,IMPLEMENTED,TEST_18,None
+(48),Blocked detour cost epigraph v_dist,"tau, t, s, k in K_dist","v_dist, P_ch","lam_dist_k, b_dist_k, d_ia",USD,eq_epi_vdist,Exact piecewise linear max,IMPLEMENTED,TEST_08,Verify sum vs max inside Eq (48)
+(49),Worst-case DR incentive cost under DDU,"tau, t","v_inc, P_sh, xi_ch","lam_inc",USD,eq_tn_lp_obj,Upper-approx LP via Lemma 1 Eq (56),IMPLEMENTED,TEST_16/TEST_17,None
+(50),Proposition 1 closed-form worst-case v_mg,"t, s","v_mg, P_mg, y_pv","c_mg, alpha_pv, beta_pv, lam_pv",USD,eq_prop1_vmg,Exact min(alpha*c, beta*c) closed form,IMPLEMENTED,TEST_15,Check exact min per node/hour
+(51)-(52),Proof steps of Proposition 1,"a, tau, t, s","pi_1..3","alpha_pv, beta_pv, c_mg",USD,derived_in_50,Dual derivation; (50) is exact closed form,IMPLEMENTED,TEST_15,None
+(53),Proposition 2 closed-form carbon cost V_ce,"t, s, k in K_ce","V_ce, P_mg, y_pv","D_s, c_ce_k, b_ce_k, CI_mg, alpha_pv, beta_pv, lam_pv",USD,eq_prop2_vce,Exact closed form,IMPLEMENTED,TEST_15,None
+(54)-(55),Proof steps of Proposition 2,"a, tau, t, s","omega_1..3","alpha_pv, beta_pv, CI_mg",USD,derived_in_53,Dual derivation; (53) is exact closed form,IMPLEMENTED,TEST_15,None
+(56),Lemma 1 dual LP upper approximation of v_inc,"i in N_tn, tau, t, k in {1,2}","nu, gam, lam_p, lam_m, psi, theta_pu","beta_ch, alpha_ch, d_ch, P_sh, lam_inc",USD,eq_l56_*,Exact dual constraints incl. bilinear theta_pu*nu,IMPLEMENTED,TEST_16/TEST_17,Verify theta_pu = alpha_ch*d_ch / sum(d_ch0)
+(57),Normalized relative uncertainty set Xi^{pu},"i in N_tn, tau, t","xi_pu, theta_pu","beta_ch",-,derived_in_56,Exact reformulation,IMPLEMENTED,TEST_16,None
+(58)-(60),Mixed-integer & linearized derivation of Lemma 1,"i in N_tn, tau, t, k in {1,2}","z_ik, Delta_p, Delta_m, s_ik","c_ik, d_ik",USD,derived_in_56,Proof of Eq (56) (exact fractional relaxation checked in Alg 1),IMPLEMENTED,TEST_17,None
+(61),Proposition 3 relaxation gap characterization,"-", "V_hat, V_star","gamma_relax",USD,metric_relax_gap,Computed ex-post comparing LP approx vs exact adversarial MILP (59),IMPLEMENTED,TEST_17,Empirical gap target <0.01%
+(62),ADM inner dual subproblem: min nu*beta_ch s.t. theta*nu >= +/-lam,"i in N_tn, tau, t","nu","theta_pu_fixed, lam_p_fixed, lam_m_fixed, beta_ch",USD,model_adm_dual,Exact LP solved at fixed primal block,IMPLEMENTED,TEST_17,None
+(63)-(64),DC decomposition & CCP linearization f1^ccp, f2^ccp,"i in N_tn, tau, t","theta_pu, nu, lam_p, lam_m","theta_pu_ref, nu_ref, lam_ref",-,eq_ccp_dc_*,Exact quadratic DC linearization,IMPLEMENTED,TEST_17,Check sign symmetry for lam+ and lam-
+(65),Convexified QC constraint in outer CCP loop,"i in N_tn, tau, t","theta_pu, nu, lam_p, lam_m","f1_ccp, f2_ccp",-,eq_ccp_qc_*,Exact convex quadratic constraint (QCP/MIQCP solved by Gurobi),IMPLEMENTED,TEST_17,None
+(66),Strategy IV stochastic average incentive cost,"tau, t, s in N_s","v_inc, P_sh","xi_ch_scen, lam_inc, N_s",USD,eq_s4_inc,Exact sample average with positive-part epigraph,IMPLEMENTED,TEST_19,Scenario realizations generated in exploratory mode
+(67),Appendix A: Binary DDU demand transfer d_ch(b_cs),"i in N_tn, tau, t","d_ch, b_cs","d_ch0, b_tr=500, L^r",kW,eq_appA_dch,Exact linear function of binary b_cs (b_cs=1 iff y_cs>=500 kW),IMPLEMENTED,TEST_19,Big-M linking for b_cs threshold 500 kW
+(68)-(71),Appendix A: Binary DDU ambiguity set & McCormick reformulation,"i, k, tau, t","lam_bar_p, lam_bar_m, u_I, u_II, b_cs","d_ch_k, eps_mu",USD,eq_appA_*,Exact MILP with McCormick envelopes M_I, M_II,IMPLEMENTED,TEST_19,eps_mu & discrete PDF support K_ch assumed
+Alg1,Combined ADM-CCP Algorithm,"k outer, s inner","Theta_prim, Phi_dual","eps_in, eps_out, K_max",-,algorithms/adm_ccp.gms,Direct GAMS loop with inner Eq(62) + outer Eq(65) + restart/CSV/GDX,IMPLEMENTED,TEST_17/TEST_18,eps_in/eps_out/K_max configurable

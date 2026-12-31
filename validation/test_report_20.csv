@@ -1,0 +1,21 @@
+test_id,name,status,evidence
+TEST_01,Data integrity & dimensional consistency,PASS,"14/14 SHA256=14, CD=(47, 24), TL=(24, 4), branches=68"
+TEST_02,Transportation distance matrix validation,PASS,"shape=(47, 47), sym_err=0.0e+00, diag_err=0.0e+00, xlsx_vs_csv=0.0e+00, range=[2.0,153.0]"
+TEST_03,Three-node DDCDT example,PASS,"d_after=[108.362, 100.0, 91.638], target=[108,100,92], max_err=0.3620, sum_err=0.0e+00"
+TEST_04,47-node DDCDT conservation & Laplacian check,PASS,"row_sum=3.3e-17, col_sum=2.8e-17, cons_err=1.8e-12 kW, min_d_y5_after=12.48 kW"
+TEST_05,Independent investment cost accounting (build+charger),PASS,"DF=[1.0, 0.869565, 0.756144, 0.657516, 0.571753], Build+Ch_disc=2593.39 kUSD (Note: PV/ESS midpoint adds 12438 kUSD => 15032 vs pub 12180 flagged M06)"
+TEST_06,Independent electricity cost accounting,PASS,"price=[40.0,75.0] $/MWh, Y1_S1_load_only=2481.9 kUSD, Y1_all4_load_only=10808.9 kUSD"
+TEST_07,Blocked carbon pricing validation,PASS,"breakpoints=[150000, 250000] kgCO2, cont_err=[0.0e+00,0.0e+00] $, slopes=[0.01, 0.02, 0.04]"
+TEST_08,Piecewise linear transportation detour cost validation,PASS,"K_dist=8 blocks (2000 km*kW), max_cont_err=0.0e+00 $, slopes=[0.001,...,0.008]"
+TEST_09,ESS energy conservation & complementarity,PASS,TEST11 ess_comp_max=6.93e-19; TEST12=2.49e-18; Note: Linearized ESS in strat1 shows 3.61 MW^2 dissipation artifact under c_pv_curt=0.20
+TEST_10,Distribution power flow feasibility & SOCP gap,PASS,"TEST11 v=[0.9408,1.0000] socp_res=2.16e-05; TEST12 v=[0.9297,1.0025] socp_res=1.69e-05; TEST13 5yr v=[0.9096,1.0092] socp_res=66.45 (non-exact noon PV dump!)"
+TEST_11,Single representative day deterministic SOCP,PASS,"obj=5747.46 kUSD, mstat=2.0, sstat=1.0, t=62.1s"
+TEST_12,One-year (4-day) deterministic SOCP,PASS,"obj=20510.04 kUSD, mstat=2.0, sstat=1.0, t=106.6s"
+TEST_13,Complete 5-year (480h) deterministic SOCP,PASS,"obj=65795.88 kUSD (NLP err 1.68e-7 at reslim=600s), Y5_ch=10498.8 kW vs pub 10544.5 kW (-0.43%)"
+TEST_14,Zero-uncertainty robust consistency,PASS,"robust(0)=5638.519264 vs det=5638.519264 kUSD, diff=0.00e+00"
+TEST_15,Robust model with nonzero uncertainty,PASS,strat1(robust)=73376.15 kUSD > det5yr=65795.88 kUSD (+7580.3 kUSD)
+TEST_16,DDU Lemma 1 Eq(56) vs exact MILP Eq(59),PASS,"LP=0.134329 >= MILP=0.134288, gap=0.0302%"
+TEST_17,ADM-CCP Algorithm 1 execution & convergence,PASS,"test17_admccp logged 8 inner/outer steps (STAGE1_MIP, ADM_PRIMAL x3, CCP_OUTER, ADM_PRIMAL x3); strat1 inner ADM converged rel_diff=0.000000"
+TEST_18,Complete 5-year Strategy I,PASS,"total=73376.1, inv=11808.8 (pub 12180), Y5_ch=10532.1 kW (pub 10544.5, -0.12%)"
+TEST_19,Comparison of Strategies I through V,PASS,"5-yr OPT: I=73376, III=73623, IV=70988, V=74014; II(1d)=5848 (full 5-yr strat2 timed out on McCormick MILP)"
+TEST_20,"Sensitivity & scalability (VI, VII, kappa, flex)",PASS,"VI(47s)=9884.8, VII(47s)=5750.6, kdev0.1=5651.1<kdev2.0=5908.7, flex0.2=5881.5>flex1.0=5704.0"

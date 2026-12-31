@@ -1,0 +1,41 @@
+parameter,symbol,value,units,classification,source_notes
+N_tn,|N_tn|,47,nodes,PUBLISHED,Paper p.9 / Luohu_47bus_distance_matrix.xlsx
+N_pdn,|N_pdn|,69,buses,PUBLISHED,Paper p.9 / ieee69bus.xlsx
+E_pdn,|E_pdn|,68,branches,PUBLISHED,ieee69bus.xlsx
+N_cluster,Clusters,8,clusters,PUBLISHED,Paper p.9 / cluster_summary.xlsx
+A_cand,|A|,13,sites,PUBLISHED,"Paper Fig. 4: {2,6,8,13,15,18,21,24,27,35,37,41,43}"
+A_pvess,|A_pvess|,8,sites,DERIVED,"Fig. 4 green dots & Cap_pv_cap_ess_detailed.xlsx: {10,19,23,35,46,50,57,65}"
+T_horizon,|T|,5,years,PUBLISHED,Paper p.10
+S_scen,|S|,4,days,PUBLISHED,Paper p.10 / Typical_load.xlsx
+H_hours,|T_t|/S,24,hours,PUBLISHED,Paper p.10
+D_s,D_s,90,days/scen,PUBLISHED,Paper p.10
+gamma_IR,gamma^{IR},0.15,1/yr,PUBLISHED,Paper p.10
+g_ch,phi^{ch},0.25,1/yr,PUBLISHED,Paper p.10 (25% annual growth)
+g_load,phi^{L},0.05,1/yr,PUBLISHED,Paper p.10 (5% annual growth)
+tau_dist,tau^{dist},0.8,dist unit,PUBLISHED,Paper p.4 & p.10
+beta_dist,beta^{dist},1.8,-,PUBLISHED,Paper p.4 & p.10
+kappa_dist,kappa,350.0,dist unit,PUBLISHED,Paper p.4 & p.10
+alpha_tr_3node,alpha^{tr},1.0,-,DERIVED,"Matches 3-node example [108.36, 100, 91.64] ≈ [108, 100, 92]"
+alpha_tr_47node,alpha^{tr},0.2,-,ASSUMED,Fingerprinted from Fig. 6/7 & Table IV infeasibility boundary; configurable
+c_build_range,c^{build},108778.6-131470.4,USD,PUBLISHED,Exact site values in EVCS_ycs_cost_detailed.xlsx (paper states 110k-150k)
+c_ch_y1_range,c^{charger},108.48-143.88,USD/kW,PUBLISHED,Exact site/year values in EVCS_ycs_cost_detailed.xlsx (0.9^(t-1) decay discovered!)
+c_pv_range,c^{pv},190-220,USD/kW,PUBLISHED,Paper p.9; exact site/year draws MISSING -> midpoint 205 in exploratory mode
+c_es_range,c^{es},100-120,USD/kWh,PUBLISHED,Paper p.9; exact site/year draws MISSING -> midpoint 110 in exploratory mode
+c_pv_curt,c^r,0.2,USD/kWh,PUBLISHED,Paper p.10 (printed $0.2/kW per 1-hr step)
+c_es_ope,c^{es},0.02,USD/kWh,PUBLISHED,Paper p.10 (printed $0.02/kW per 1-hr step)
+lambda_dist_1,lambda^{dist}_1,0.001,USD/(km*kW),PUBLISHED,Paper p.10
+lambda_dist_inc,Delta lambda^{dist},0.001,USD/(km*kW),PUBLISHED,Paper p.10 per 2000 km*kW block
+dist_block_size,B^{dist},2000,km*kW,PUBLISHED,Paper p.10
+lambda_inc,lambda^{inc},0.15,USD/kW,PUBLISHED,Paper p.10
+flex_neg,underline_P^{sh}/d,-0.6,-,PUBLISHED,Paper p.10
+flex_pos,overline_P^{sh}/d,0.3,-,PUBLISHED,Paper p.10
+alpha_pv_range,alpha^{pv},0.10-0.18,-,PUBLISHED,Paper p.10; exact hourly/scen draws MISSING
+beta_pv_range,beta^{pv},0.08-0.15,-,PUBLISHED,Paper p.10; exact node/scen draws MISSING
+alpha_ch_range,alpha^{ch},0.14-0.23,-,PUBLISHED,Paper p.10; exact node/hour draws MISSING
+beta_ch_range,beta^{ch},0.10-0.17,-,PUBLISHED,Paper p.10; exact hour draws MISSING
+eta_ch_dis,"eta^{ch}, eta^{dis}",0.95,-,ASSUMED,Not stated in paper; standard Li-ion assumption in exploratory mode
+gamma_ch_dis,"gamma^{ch}, gamma^{dis}",0.5,kW/kWh,ASSUMED,Not stated in paper; 2-hour C/2 battery rating in exploratory mode
+dy_pv_max,Delta overline_y^{pv},4000,kW/yr,DERIVED,Inferred from exact 4000 kW annual caps in Cap_pv_cap_ess_detailed.xlsx
+dy_es_max,Delta overline_y^{es},4000,kWh/yr,DERIVED,Inferred from exact 4000 kWh annual caps in Cap_pv_cap_ess_detailed.xlsx
+V_min_max,"V_min, V_max","0.90, 1.10",pu,ASSUMED,Standard radial distribution voltage bounds; configurable
+b_tr_scale,b^{tr},500,kW,PUBLISHED,Paper Appendix A p.14 (Strategy II binary DDU threshold)

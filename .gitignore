@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# GAMS temporary/scratch files & licenses (NEVER COMMIT!)
+225a/
+225b/
+225c/
+gamslice.*
+*.lxi
+*.log
+*.lst
+gams*.gdx
+tmp_*
+
+# Keep key deliverable GDXs, CSVs, and Excel outputs tracked selectively
+# (Uncomment to ignore large results)
+# results/res_*.gdx

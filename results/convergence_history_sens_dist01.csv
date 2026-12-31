@@ -1,0 +1,4 @@
+run_tag,alg_mode,outer_k,inner_s,phase,obj_kusd,inv_kusd,pdn_kusd,ce_kusd,tn_kusd,rel_diff,norm_diff,model_stat,solver_stat,elapsed_s
+sens_dist01,ADM_ONLY,0,0,STAGE1_MIP,4873.1000,822.7035,2873.1059,934.7133,242.5773,0,0,8,1,107.91
+sens_dist01,ADM_ONLY,0,1,ADM_PRIMAL,4873.1000,822.7035,2873.1059,934.7133,242.5773,20520818536189816.000000,0,1,1,109.25
+sens_dist01,ADM_ONLY,0,2,ADM_PRIMAL,4873.1000,822.7035,2873.1059,934.7133,242.5773,0.000000,0,1,1,110.30
