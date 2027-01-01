@@ -1,0 +1,16 @@
+load_case,load_mw,V_base_kV,Z_base_1MVA_ohm,min_V_sq,min_V_pu,feasible_090
+Std IEEE 3.80 MW,3.8,12.66,160.28,0.8337,0.9131,True
+Std IEEE 3.80 MW,3.8,20.0,400.0,0.9334,0.9661,True
+Std IEEE 3.80 MW,3.8,23.0,529.0,0.9496,0.9745,True
+Std IEEE 3.80 MW,3.8,35.0,1225.0,0.9782,0.9891,True
+Std IEEE 3.80 MW,3.8,40.0,1600.0,0.9833,0.9916,True
+Typical_load Y1 peak 30.88 MW,30.88,12.66,160.28,-0.3508,0.0,False
+Typical_load Y1 peak 30.88 MW,30.88,20.0,400.0,0.4588,0.6773,False
+Typical_load Y1 peak 30.88 MW,30.88,23.0,529.0,0.5907,0.7686,False
+Typical_load Y1 peak 30.88 MW,30.88,35.0,1225.0,0.8233,0.9073,True
+Typical_load Y1 peak 30.88 MW,30.88,40.0,1600.0,0.8647,0.9299,True
+Typical_load Y5 peak 37.53 MW,37.53,12.66,160.28,-0.6419,0.0,False
+Typical_load Y5 peak 37.53 MW,37.53,20.0,400.0,0.3421,0.5849,False
+Typical_load Y5 peak 37.53 MW,37.53,23.0,529.0,0.5025,0.7089,False
+Typical_load Y5 peak 37.53 MW,37.53,35.0,1225.0,0.7852,0.8861,False
+Typical_load Y5 peak 37.53 MW,37.53,40.0,1600.0,0.8355,0.9141,True

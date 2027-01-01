@@ -75,11 +75,11 @@ Equations
   eq_appA_bcs_hi(n,t)    'Appendix A: b_cs = 1 if y_cs >= 0.5 MW'
 ;
 
-* Eq (1): supports Strategy I/V/VI (continuous DDU), Strategy II (binary b_cs), Strategy III/VII (DIU)
+* Eq (1): supports Strategy I/V/VI (continuous DDU), Strategy II (binary b_cs with B_tr = 500*alpha_tr), Strategy III/VII (DIU)
 eq_ddcdt_demand(n,h,t)$ta(t)..
   d_ch(n,h,t) =e= d_ch0_mw(n,h,t)
     + (alpha_tr * sum(a$a_act(a), L_lap(n,a) * y_cs(a,t)))$(use_ddcdt = 1 and strat_id <> 2)
-    + (b_tr_mw  * sum(a$a_act(a), L_lap(n,a) * b_cs(a,t)))$(use_ddcdt = 1 and strat_id = 2);
+    + (B_tr_mw  * sum(a$a_act(a), L_lap(n,a) * b_cs(a,t)))$(use_ddcdt = 1 and strat_id = 2);
 
 * Eq (10)-(17): Investment logic (t1 uses initial zero state per Eq 17)
 eq_inv_z_mono(n,t)$(a_act(n) and ta(t) and ord(t) > 1)..
@@ -115,9 +115,9 @@ eq_inv_dyes_link(n,t)$(a_pvess(n) and ta(t) and use_ess = 1)..
 eq_inv_dyes_up(n,t)$(a_pvess(n) and ta(t) and use_ess = 1)..
   dy_es(n,t) =l= dy_es_max_mwh * z_cs(n,t);
 
-* Appendix A: b_cs = 1 iff y_cs >= b_tr_mw (0.5 MW)
+* Appendix A: b_cs = 1 iff y_cs >= b_tr_thresh_mw (0.5 MW = 500 kW threshold)
 eq_appA_bcs_lo(n,t)$(a_act(n) and ta(t) and strat_id = 2)..
-  y_cs(n,t) =g= b_tr_mw * b_cs(n,t);
+  y_cs(n,t) =g= b_tr_thresh_mw * b_cs(n,t);
 
 eq_appA_bcs_hi(n,t)$(a_act(n) and ta(t) and strat_id = 2)..
-  y_cs(n,t) =l= b_tr_mw - 1e-4 + (y_cs_max_mw - b_tr_mw + 1e-4) * b_cs(n,t);
+  y_cs(n,t) =l= b_tr_thresh_mw - 1e-4 + (y_cs_max_mw - b_tr_thresh_mw + 1e-4) * b_cs(n,t);

@@ -91,11 +91,15 @@ eq_p1_dual(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s))..
 eq_p2_dual(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s))..
   om1_y(a,h,t,s) + om3_y(a,t,s) =g= ci_mg(h) * y_pv(a,t);
 
+* PV_UNC_MODE=1: BUS_DUAL exact daily budget dual (pi1_y, pi3_y)
+* PV_UNC_MODE=2: PAPER_CLOSED_FORM literal Eq (50) min(alpha*c_mg, beta*c_mg)
 eq_p1_vmg(t,s)$(ta(t) and sa(s))..
   v_mg(t,s) =e=
     sum(h, c_mg_kusd(h) * P_mg(h,t,s))
     + sum((a,h)$a_pvess(a),
-        (alpha_pv(a,h,s) * pi1_y(a,h,t,s) + beta_pv(a,s) * pi3_y(a,t,s)) * lam_pv(a,h,s));
+        (alpha_pv(a,h,s) * pi1_y(a,h,t,s) + beta_pv(a,s) * pi3_y(a,t,s)) * lam_pv(a,h,s))$(pv_unc_mode = 1)
+    + sum((a,h)$a_pvess(a),
+        min(alpha_pv(a,h,s), beta_pv(a,s)) * c_mg_kusd(h) * lam_pv(a,h,s) * y_pv(a,t))$(pv_unc_mode = 2);
 
 *--- Lemma 1 Eq (56) (with exact sign fix noted for lam_m: theta*nu >= lam_m) ---
 eq_l56_theta(n,h,t)$ta(t)..

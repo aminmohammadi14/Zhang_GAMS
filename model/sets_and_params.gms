@@ -14,6 +14,7 @@
 $if not set STRATEGY        $setglobal STRATEGY 1
 $if not set EXEC_MODE       $setglobal EXEC_MODE EXPLORATORY
 $if not set MAP_OPT         $setglobal MAP_OPT 1
+$if not set ALLOW_ASSUMED_47MAP $setglobal ALLOW_ASSUMED_47MAP 0
 $if not set DIST_SCALE      $setglobal DIST_SCALE 1.0
 $if not set ALPHA_TR        $setglobal ALPHA_TR 0.2
 $if not set TAU_DIST        $setglobal TAU_DIST 0.8
@@ -23,7 +24,8 @@ $if not set GAMMA_IR        $setglobal GAMMA_IR 0.15
 $if not set FLEX_NEG        $setglobal FLEX_NEG -0.6
 $if not set FLEX_POS        $setglobal FLEX_POS 0.3
 $if not set KAPPA_DEV       $setglobal KAPPA_DEV 1.0
-$if not set CARBON_AGG_MODE $setglobal CARBON_AGG_MODE 2
+$if not set CARBON_AGG_MODE $setglobal CARBON_AGG_MODE 1
+$if not set PV_UNC_MODE     $setglobal PV_UNC_MODE 1
 $if not set PV_COST_MID     $setglobal PV_COST_MID 205.0
 $if not set ES_COST_MID     $setglobal ES_COST_MID 110.0
 $if not set COST_DECAY_PV   $setglobal COST_DECAY_PV 1.0
@@ -43,6 +45,8 @@ $if not set USE_DISTFLOW    $setglobal USE_DISTFLOW 1
 $if not set USE_UNC         $setglobal USE_UNC 1
 $if not set USE_DDCDT       $setglobal USE_DDCDT 1
 $if not set USE_ESS         $setglobal USE_ESS 1
+$if not set USE_ESS_BIN     $setglobal USE_ESS_BIN 1
+$if not set ESS_LOCK_HEUR   $setglobal ESS_LOCK_HEUR 0
 $if not set ALG_MODE        $setglobal ALG_MODE ADM_CCP
 $if not set SOLVER_LP       $setglobal SOLVER_LP highs
 $if not set SOLVER_MIP      $setglobal SOLVER_MIP highs
@@ -51,8 +55,8 @@ $if not set SOLVER_RMIQCP   $setglobal SOLVER_RMIQCP ipopt
 $if not set SOLVER_MIQCP    $setglobal SOLVER_MIQCP shot
 $if not set TWO_STAGE       $setglobal TWO_STAGE 1
 $if not set GDXPATH         $setglobal GDXPATH data/processed/input_data.gdx
-$if not set RESDIR          $setglobal RESDIR results
-$if not set RUN_TAG         $setglobal RUN_TAG strat%STRATEGY%
+$if not set RESDIR          $setglobal RESDIR results_v2
+$if not set RUN_TAG         $setglobal RUN_TAG v2_strat%STRATEGY%
 
 Sets
   n         '47 Transportation network nodes' / n1*n47 /
@@ -112,15 +116,18 @@ $gdxin
 * Strategy configuration overrides
 *-----------------------------------------------------------------------
 Scalar
-  strat_id        'Planning strategy 1..7'          / %STRATEGY% /
-  use_ddcdt       '1=enable DDCDT Eq(1)-(2)'        / %USE_DDCDT% /
-  use_unc         '1=enable uncertainty modeling'   / %USE_UNC% /
-  use_ess         '1=enable onsite ESS'             / %USE_ESS% /
-  use_distflow    '1=enable DistFlow Eq(21)-(24)'   / %USE_DISTFLOW% /
-  use_socp        '1=enable SOCP Eq(24) vs LinDF'   / %USE_SOCP% /
-  inc_build_cost  '1=include Excel Build_Cost'      / %INC_BUILD_COST% /
-  carbon_agg_mode '1=per-day Eq(7), 2=per-scen'     / %CARBON_AGG_MODE% /
-  map_opt         '1:24->50, 2:13->50, 3:lit 19/19' / %MAP_OPT% /
+  strat_id        'Planning strategy 1..7'                / %STRATEGY% /
+  use_ddcdt       '1=enable DDCDT Eq(1)-(2)'              / %USE_DDCDT% /
+  use_unc         '1=enable uncertainty modeling'         / %USE_UNC% /
+  use_ess         '1=enable onsite ESS'                   / %USE_ESS% /
+  use_ess_bin     '1=exact binary ESS comp Eq(36)'        / %USE_ESS_BIN% /
+  use_distflow    '1=enable DistFlow Eq(21)-(24)'         / %USE_DISTFLOW% /
+  use_socp        '1=enable SOCP Eq(24) vs LinDF'         / %USE_SOCP% /
+  inc_build_cost  '1=include Excel Build_Cost'            / %INC_BUILD_COST% /
+  carbon_agg_mode '1=exact Eq(7)/(53) per-day, 2=diag'    / %CARBON_AGG_MODE% /
+  pv_unc_mode     '1=BUS_DUAL exact, 2=PAPER_CLOSED_FORM' / %PV_UNC_MODE% /
+  map_opt         '1=MAP_B(24->50),2=MAP_C(13->50),3=MAP_A(19/19)' / %MAP_OPT% /
+  allow_47map     '1=allow ASSUMED fallback 47-site map'  / %ALLOW_ASSUMED_47MAP% /
 ;
 
 * Automatic strategy flags (do not override if running targeted unit tests with explicit flags)
@@ -175,11 +182,11 @@ else
 );
 
 * ASSUMED 47-site TN-PDN mapping for scalability Strategies VI & VII
-* (missing from published paper; each remaining TN node paired to a PDN bus)
+* STRICT mode forbids fabricated mapping; requires ALLOW_ASSUMED_47MAP=1 explicitly!
 Parameter tn_to_pdn_fallback(n) 'ASSUMED bus index for non-Fig4 nodes in Strategies VI/VII';
 if (strat_id = 6 or strat_id = 7,
+  abort$(allow_47map = 0) "BLOCKED: Actual 47-site TN-PDN mapping is MISSING from paper. Pass --ALLOW_ASSUMED_47MAP=1 only in EXPLORATORY mode.";
   loop(n$(not a_cand(n)),
-* Deterministic spread over non-slack buses b2..b69
     tn_to_pdn_fallback(n) = 2 + mod(ord(n)*7, 68);
   );
   loop((n,b)$(not a_cand(n) and ord(b) = tn_to_pdn_fallback(n)),
@@ -191,7 +198,8 @@ if (strat_id = 6 or strat_id = 7,
 Set a_pvess(n) 'Candidate TN nodes eligible for onsite PV and ESS';
 a_pvess(n) = no;
 a_pvess(n)$(a_act(n) and sum(b$(b_pvess(b) and map_tn_pdn(n,b)), 1) > 0) = yes;
-* For MAP_OPT=3 (literal 19/19), avoid double-counting PV-ESS on bus 19: keep n13 as PV-ESS
+* For MAP_OPT=3 (MAP_A literal 13->19, 24->19), avoid double-counting PV-ESS on bus 19:
+* both stations inject charging load P_ch into bus 19, while PV/ESS sits once at n13->b19.
 if (map_opt = 3,
   a_pvess('n24') = no;
 );
@@ -218,7 +226,8 @@ Scalars
   lam_dist_inc  'Detour slope increment per block'      / 0.001 /
   B_dist_mw     'Detour block width (2000 km*kW = 2 km*MW)' / 2.0 /
   lam_inc       'DR shifting incentive (USD/kW = kUSD/MW)'  / 0.15 /
-  b_tr_mw       'Strategy II threshold (500 kW = 0.5 MW)'   / 0.50 /
+  b_tr_thresh_mw 'Strategy II binary threshold (500 kW = 0.5 MW)' / 0.50 /
+  B_tr_mw       'Strategy II Eq (67) scale: 500*alpha_tr (MW)'    / 0.10 /
   eta_ch        'ASSUMED ESS charging efficiency'       / 0.95 /
   eta_dis       'ASSUMED ESS discharging efficiency'    / 0.95 /
   gamma_ch      'ASSUMED ESS charge C-rate (MW/MWh)'    / 0.50 /
@@ -245,6 +254,9 @@ Scalars
 * Discount factor Eq (4): DF(t) = (1 + gamma_IR)^(1 - ord(t))
 Parameter DF(t) 'Discount factor Eq (4)';
 DF(t) = (1 + gamma_IR)**(1 - ord(t));
+
+* Strategy II Eq (67): B_tr = 500 kW * alpha_tr = 0.5 MW * alpha_tr (strictly separate from 0.5 MW threshold!)
+B_tr_mw = b_tr_thresh_mw * alpha_tr;
 
 * Growth-adjusted base charging demand Eq (18) in MW
 Parameters

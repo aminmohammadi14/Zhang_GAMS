@@ -18,7 +18,18 @@ Positive Variables
   e_es(n,h,t,s)     'ESS state of energy (MWh)'
   V_sq(b,h,t,s)     'Squared nodal voltage magnitude (pu^2)'
   I_sq(b,bp,h,t,s)  'Squared branch current magnitude (pu^2)'
+  P_loss(b,bp,h,t,s) 'Branch active power loss r*I_sq (MW)'
+  Q_loss(b,bp,h,t,s) 'Branch reactive power loss x*I_sq (MVAr)'
 ;
+
+* Eq (36) exact binary complementarity variable (no binary * capacity product!)
+Binary Variables
+  u_ess(n,h,t,s)    'Eq (36) 1=ESS charging, 0=ESS discharging (prevents simultaneous ch/dis)'
+;
+
+Scalar M_es_ch, M_es_dis;
+M_es_ch  = gamma_ch  * y_es_max_mwh;
+M_es_dis = gamma_dis * y_es_max_mwh;
 
 Free Variables
   Q_mg(h,t,s)       'Main grid reactive power purchase (MVAr)'
@@ -33,6 +44,7 @@ P_pv.fx(n,h,t,s)$(not a_pvess(n)) = 0;
 P_es_ch.fx(n,h,t,s)$(not a_pvess(n) or use_ess = 0)  = 0;
 P_es_dis.fx(n,h,t,s)$(not a_pvess(n) or use_ess = 0) = 0;
 e_es.fx(n,h,t,s)$(not a_pvess(n) or use_ess = 0)     = 0;
+u_ess.fx(n,h,t,s)$(not a_pvess(n) or use_ess = 0 or use_ess_bin = 0) = 0;
 
 * Fix substation slack voltage at 1.0 pu^2 (Eq 27)
 V_sq.fx('b1',h,t,s) = 1.0;
@@ -54,11 +66,15 @@ Equations
   eq_pdn_qflow(b,h,t,s)      'Eq (22) DistFlow reactive power balance'
   eq_pdn_vdrop(b,bp,h,t,s)   'Eq (23) DistFlow voltage drop'
   eq_pdn_socp(b,bp,h,t,s)    'Eq (24) DistFlow SOCP relaxation P^2+Q^2 <= V^2*I^2'
+  eq_pdn_ploss(b,bp,h,t,s)   'Branch active power loss definition (MW)'
+  eq_pdn_qloss(b,bp,h,t,s)   'Branch reactive power loss definition (MVAr)'
   eq_pdn_agg_p(h,t,s)        'Fallback copper-plate active balance if use_distflow=0'
   eq_pdn_pvlim(n,h,t,s)      'Eq (31) PV dispatch limit'
   eq_ess_elim(n,h,t,s)       'Eq (32) ESS energy limit'
   eq_ess_pchim(n,h,t,s)      'Eq (33) ESS charging power limit'
   eq_ess_pdisim(n,h,t,s)     'Eq (33) ESS discharging power limit'
+  eq_ess_bin_ch(n,h,t,s)     'Eq (36) ESS binary complementarity upper bound on charge'
+  eq_ess_bin_dis(n,h,t,s)    'Eq (36) ESS binary complementarity upper bound on discharge'
   eq_ess_bal(n,h,t,s)        'Eq (34)-(35) ESS intertemporal cyclic balance'
 ;
 
@@ -101,6 +117,13 @@ eq_pdn_socp(br(b,bp),h,t,s)$(ta(t) and sa(s) and use_distflow = 1 and use_socp =
   sqr(P_br(b,bp,h,t,s) / S_base_MVA) + sqr(Q_br(b,bp,h,t,s) / S_base_MVA)
     =l= V_sq(b,h,t,s) * I_sq(b,bp,h,t,s);
 
+* Explicit branch losses (MW and MVAr) for GDX reporting & audit
+eq_pdn_ploss(br(b,bp),h,t,s)$(ta(t) and sa(s) and use_distflow = 1)..
+  P_loss(b,bp,h,t,s) =e= S_base_MVA * (r_pu(b,bp) * I_sq(b,bp,h,t,s))$(use_socp = 1);
+
+eq_pdn_qloss(br(b,bp),h,t,s)$(ta(t) and sa(s) and use_distflow = 1)..
+  Q_loss(b,bp,h,t,s) =e= S_base_MVA * (x_pu(b,bp) * I_sq(b,bp,h,t,s))$(use_socp = 1);
+
 * Copper-plate fallback (ONLY for quick debugging tests when use_distflow=0)
 eq_pdn_agg_p(h,t,s)$(ta(t) and sa(s) and use_distflow = 0)..
   P_mg(h,t,s) + sum(a$a_pvess(a), P_pv(a,h,t,s) + P_es_dis(a,h,t,s) - P_es_ch(a,h,t,s))
@@ -110,7 +133,7 @@ eq_pdn_agg_p(h,t,s)$(ta(t) and sa(s) and use_distflow = 0)..
 eq_pdn_pvlim(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s))..
   P_pv(a,h,t,s) =l= lam_pv(a,h,s) * y_pv(a,t);
 
-* Eq (32)-(35): ESS operational constraints
+* Eq (32)-(36): ESS operational constraints + exact binary complementarity
 eq_ess_elim(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s) and use_ess = 1)..
   e_es(a,h,t,s) =l= y_es(a,t);
 
@@ -119,6 +142,12 @@ eq_ess_pchim(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s) and use_ess = 1)..
 
 eq_ess_pdisim(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s) and use_ess = 1)..
   P_es_dis(a,h,t,s) =l= gamma_dis * y_es(a,t);
+
+eq_ess_bin_ch(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s) and use_ess = 1 and use_ess_bin = 1)..
+  P_es_ch(a,h,t,s) =l= M_es_ch * u_ess(a,h,t,s);
+
+eq_ess_bin_dis(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s) and use_ess = 1 and use_ess_bin = 1)..
+  P_es_dis(a,h,t,s) =l= M_es_dis * (1 - u_ess(a,h,t,s));
 
 eq_ess_bal(a,h,t,s)$(a_pvess(a) and ta(t) and sa(s) and use_ess = 1)..
   e_es(a,h,t,s) =e= e_es(a,h--1,t,s) + eta_ch * P_es_ch(a,h,t,s) - P_es_dis(a,h,t,s) / eta_dis;
